@@ -1,0 +1,108 @@
+# github-triage
+
+A Claude Code plugin that labels new GitHub issues by your repository's own rubric, every 30 minutes, with nobody
+running anything.
+
+- **Your rules, in your repository.** You list the labels in `.github/triage/config.json` and write how to choose
+  between them in `.github/triage/rubric.md`. The plugin holds no project knowledge.
+- **It only ever adds.** It fills the label groups an issue lacks and leaves one short comment. A label a person
+  set always stands.
+- **It runs on your Claude subscription,** through `claude -p` on your own machine. No API key, no GitHub Action.
+- **Optional arc inbox.** A team can steer an agent's work through plain comments on issues, and see each one
+  marked 👀 when read and 🚀 when done.
+
+## Install
+
+```bash
+claude plugin marketplace add Carter-Apas/github-triage
+claude plugin install github-triage@github-triage
+```
+
+Install it for your user (the default scope), so the schedule can find it. You need `gh` (signed in), `claude` and
+Node 20.11 or later.
+
+Claude is billed to your subscription, unless `ANTHROPIC_API_KEY` is set where the job runs. Then it uses the API.
+
+## Set up a repository
+
+In Claude Code, in the repository:
+
+```text
+/github-triage:setup
+```
+
+Claude reads the project, drafts the config and rubric with you, tries them on issues you know, and schedules the
+job once the files are merged. The [setup skill](skills/setup/SKILL.md) lists every step.
+
+## What a run does
+
+```mermaid
+flowchart LR
+  A[Open issues] --> B{Lacks a label group?}
+  B -- no --> Z[Left alone]
+  B -- yes --> C[claude -p, no tools]
+  C --> D{Answer valid?}
+  D -- no --> R[Refused, counted]
+  D -- yes --> E[Missing labels added]
+  E --> F[One comment]
+```
+
+## What it trusts
+
+- **Only the team's words reach the model.** Issues and comments by anyone other than the repository's owner,
+  members and collaborators are left out.
+- **The model can only choose from your lists.** It runs with no tools, no settings, no MCP servers and no
+  skills, from an empty folder, held to a JSON Schema built from your config. The triager then checks every value
+  again. A label outside the lists, a reserved label such as `priority:p0`, a mention, a link or markup refuses
+  the whole answer, and nothing is written.
+- **Only merged rules run.** The scheduled job reads the config and rubric from the default branch.
+- **A broken issue does not cost a call forever.** An answer refused three runs in a row is left alone until
+  `gh-triage retry N`. A GitHub or Claude outage stops the run, uncounted, and the next run tries again.
+
+## Commands
+
+`gh-triage` is on Claude's `PATH` while the plugin is enabled, so in a session you can ask Claude to run any of
+these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage` in the folder that
+`claude plugin list --json` gives as the plugin's `installPath`.
+
+| Command | Does |
+| --- | --- |
+| `gh-triage run --dry-run` | Shows what a run would label, and writes nothing. |
+| `gh-triage run --dry-run --fresh --issue N` | Triages issue N as if it had no labels. Add `--config-dir .github/triage` to try an unmerged rubric. |
+| `gh-triage check-config [--create-labels]` | Checks the config, and that its labels exist on GitHub. |
+| `gh-triage schedule [--every 30]` | Schedules the current repository on this machine. One job serves every scheduled repository, so `--every` sets the interval for all of them: 5, 6, 10, 12, 15, 20, 30 or 60 minutes on Linux, any whole number from 5 to 1440 on macOS. |
+| `gh-triage status` | Shows what is scheduled and the latest runs. |
+| `gh-triage unschedule [--all]` | Stops it. |
+| `gh-triage retry N` | Asks about a refused issue again. |
+| `gh-triage inbox` | Unread team comments on the running arc's issues (labelled `arc:current`). |
+| `gh-triage mark ID read\|done`, `gh-triage reply N TEXT` | Answer the inbox. |
+
+## Where things live on your machine
+
+| What | Where |
+| --- | --- |
+| Scheduled repositories | `~/.config/github-triage/repos.json` |
+| Run log | `~/.local/state/github-triage/runs.log` |
+| Refusal counts | `~/.local/state/github-triage/<owner>__<repo>/refusals.json` |
+| The job | macOS: `~/Library/LaunchAgents/com.github-triage.run.plist`. Linux: a crontab line tagged `# github-triage`. |
+
+On macOS the job is a LaunchAgent rather than cron, because it runs inside your login session, where the keychain
+holding the `gh` and `claude` sign-ins is open. Nothing runs while the machine is off or asleep. The next run
+catches up.
+
+On a Linux desktop, `gh` may keep its token in the system keyring, which cron cannot open. Sign in with
+`gh auth login --insecure-storage`, or set `GH_TOKEN` in your crontab. Check the first runs in the log.
+
+## Labels match exactly
+
+A group counts as filled only by a label listed in the config (case does not matter). A person's label that is
+not in the list, such as an old `area:retired`, does not fill the group, so the triager adds one from the list.
+
+## Develop
+
+```bash
+node --test test/*.test.mjs
+claude --plugin-dir .          # try the skills in a session
+```
+
+The plugin has no dependencies.

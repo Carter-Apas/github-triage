@@ -1,0 +1,24 @@
+{
+  "name": "github-triage",
+  "version": "0.1.0",
+  "description": "Labels new GitHub issues by your repository's own rubric, on a schedule, and lets a team steer an agent's work through issue comments.",
+  "author": {
+    "name": "Carter-Apas",
+    "url": "https://github.com/Carter-Apas"
+  },
+  "repository": "https://github.com/Carter-Apas/github-triage",
+  "license": "UNLICENSED",
+  "keywords": [
+    "github",
+    "issues",
+    "triage",
+    "labels",
+    "cron"
+  ],
+  "network": {
+    "hosts": [
+      "api.github.com"
+    ]
+  },
+  "homepage": "https://github.com/Carter-Apas/github-triage"
+}

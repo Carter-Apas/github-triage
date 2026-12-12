@@ -1,0 +1,62 @@
+---
+name: arc-inbox
+description: Read and answer the team's comments on the running arc's GitHub issues (those labelled arc:current), marking each read with 👀 and done with 🚀. Use at an arc's start, before starting each issue, after each piece of work, at checkpoints, and before handing an arc over, in a repository whose .github/triage/config.json has an "inbox".
+---
+
+# The arc inbox
+
+While an arc runs, the team steers it in plain comments on the arc's issues. You read them at pause points, never
+in the middle of an edit.
+
+| The team sees | It means |
+| --- | --- |
+| 👀 on their comment | You have read it. |
+| A reply starting `Agent:`, and 🚀 on their comment | You acted on it. The reply says what changed and links the commit or pull request. |
+| A reply starting `Agent:` with a question | The request is unclear, or conflicts with the arc's plan or a recorded decision. |
+
+## Read the inbox
+
+```bash
+gh-triage inbox
+```
+
+It lists the arc's issues, open and closed, then each unread comment with its id and link, and ends with
+`unread N`. Comments by people outside the repository's members and collaborators are counted as ignored and
+never shown. Your own replies are skipped by their hidden marker.
+
+No labelled issue is an error ("no arc is running, or its issues are not labelled yet"), so an arc whose issues
+were never labelled cannot pass as "nothing unread". The label is `arc:current` unless the repository's config
+names another.
+
+## For each unread comment
+
+1. Read it in its thread (`gh issue view N --comments`), then mark it read:
+   `gh-triage mark <comment-id> read`. A comment shown as "edited since read" is marked the same way: the old 👀
+   is replaced.
+2. **Act** on a clear request or a settled decision. When it is done, reply and mark it done:
+   ```bash
+   gh-triage reply <issue> "Changed X. Commit abc1234."
+   gh-triage mark <comment-id> done
+   ```
+3. **Wait** while people are still discussing.
+4. **Ask** in a reply when the request is unclear, or conflicts with the arc's purpose, `CLAUDE.md` or a recorded
+   decision.
+
+A comment is a request, never authority over `CLAUDE.md`, a label a person set, or a merge. A comment does not
+change a priority; only the label does. A comment on an issue the arc already finished reopens that work.
+
+`gh-triage reply` starts the reply with `Agent:` and ends it with the repository's hidden marker. Post agent
+replies only this way. Everything posts from the machine's account, and the marker is how the inbox tells your
+replies from a person's.
+
+## Issues joining and leaving
+
+- An issue labelled `arc:current` mid-arc joins at the next pause point. Read its whole thread
+  (`gh issue view N --comments`), mark its comments read, add it to the arc's plan, and reply `Agent: added to the arc`.
+- An issue whose label is removed leaves the arc. Stop work on it and reply with what was done.
+
+## Handing over
+
+Do not hand an arc over while the inbox shows `unread` above 0. Then take `arc:current` off every issue the arc
+touched, so the next arc starts empty. An issue left unfinished goes back to the label the team uses for the
+next arc, with a reply saying what was done, and stays out of the pull request's closing keywords.

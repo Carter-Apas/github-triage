@@ -1,0 +1,15 @@
+{
+  "name": "github-triage",
+  "description": "GitHub issue triage for Claude Code.",
+  "owner": {
+    "name": "Carter-Apas",
+    "url": "https://github.com/Carter-Apas"
+  },
+  "plugins": [
+    {
+      "name": "github-triage",
+      "source": "./",
+      "description": "Labels new GitHub issues by your repository's own rubric, on a schedule, and lets a team steer an agent's work through issue comments."
+    }
+  ]
+}

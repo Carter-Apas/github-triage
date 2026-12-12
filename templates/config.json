@@ -1,0 +1,11 @@
+{
+  "groups": [
+    { "name": "kind", "labels": ["bug", "feature", "tech-debt"] },
+    { "name": "area", "multiple": true, "labels": ["area:example-one", "area:example-two"] },
+    { "name": "priority", "labels": ["priority:p1", "priority:p2", "priority:p3"], "reserved": ["priority:p0"] },
+    { "name": "size", "labels": ["size:s", "size:m", "size:l"] }
+  ],
+  "unsureLabel": "triage:unsure",
+  "skipLabels": [],
+  "agentMarker": "<!-- my-repo-agent -->"
+}

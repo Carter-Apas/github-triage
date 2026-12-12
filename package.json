@@ -1,0 +1,7 @@
+{
+  "name": "github-triage",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

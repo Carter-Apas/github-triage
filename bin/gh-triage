@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// gh-triage: label GitHub issues by a repository's own rubric, and read the
+// arc inbox. See the plugin's README.md.
+import { main } from '../lib/cli.mjs';
+
+process.exitCode = await main(process.argv.slice(2));
