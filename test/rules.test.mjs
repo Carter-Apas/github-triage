@@ -34,11 +34,12 @@ test('the label table follows the config', () => {
 test('the arc inbox rules appear only when the config has an inbox', () => {
   const withInbox = renderRules(validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next' } }));
   assert.match(withInbox, /## Arcs and the arc inbox/);
-  assert.match(withInbox, /never start the next one yourself/);
+  assert.match(withInbox, /by running `\/github-triage:arc`; never start the next one yourself/);
+  assert.match(withInbox, /ask the person to run `\/github-triage:arc`/);
   assert.match(withInbox, /relabel its `sprint:next` issues `sprint:now` and take them first/);
   assert.match(withInbox, /its `sprint:now` issues/);
   assert.match(withInbox, /take `sprint:now` off the arc's issues/);
-  assert.match(withInbox, /hands you each new comment as a monitor event/);
+  assert.match(withInbox, /hands you each new comment as a monitor\n  event/);
   assert.match(withInbox, /Before handing an arc over, run `gh-triage inbox`/);
   assert.match(withInbox, /goes back\n {2}to `sprint:next`/);
   assert.ok(!withInbox.includes('arc:'), 'no default label leaks into a config that names its own');

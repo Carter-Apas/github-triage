@@ -2,6 +2,7 @@
   {
     "name": "arc-inbox",
     "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/gh-triage\" watch",
-    "description": "New team comments on the running arc's issues"
+    "description": "New team comments on the running arc's issues",
+    "when": "on-skill-invoke:github-triage:arc"
   }
 ]

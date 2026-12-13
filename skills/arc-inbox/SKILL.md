@@ -5,14 +5,15 @@ description: Read and answer the team's comments on the running arc's GitHub iss
 
 # The arc inbox
 
-While an arc runs, the team steers it in plain comments on the arc's issues. The plugin's monitor checks them
-every two minutes for the whole session and hands you each new comment as a monitor event, even while you are
-idle. You do not check for them yourself. When an event arrives, finish the edit you are in, then handle it as
-below.
+While an arc runs, the team steers it in plain comments on the arc's issues. Once a person has run
+`/github-triage:arc` in a session, the plugin's monitor checks the issues every two minutes and hands you each new
+comment as a monitor event, even while you are idle. You do not check for them yourself. When an event arrives,
+finish the edit you are in, then handle it as below.
 
-The monitor tells you of each comment once, and again if it is edited. It does not run in a headless session
-(`claude -p`): there, read the inbox yourself when the arc starts, before starting each issue and whenever a piece
-of work finishes.
+The monitor tells you of each comment once, and again if it is edited. It runs only in the session where the arc
+skill ran: not after that session is closed and reopened, and never in a headless session (`claude -p`). In a
+session without it, ask the person to run `/github-triage:arc`, and until they have, read the inbox yourself
+before starting each issue and whenever a piece of work finishes.
 
 | The team sees | It means |
 | --- | --- |

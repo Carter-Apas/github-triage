@@ -77,3 +77,16 @@ test('the inbox reads the config from the checkout it runs in, when that checkou
   const none = await mkdtemp(join(tmpdir(), 'none-'));
   assert.deepEqual(await localPolicy(undefined, none, here), { repo: undefined, dir: '' });
 });
+
+test('the monitor starts from the arc skill, named with the plugin, which only a person runs', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const root = new URL('..', import.meta.url);
+  const [monitor] = JSON.parse(await readFile(new URL('monitors/monitors.json', root), 'utf8'));
+  const { name } = JSON.parse(await readFile(new URL('.claude-plugin/plugin.json', root), 'utf8'));
+  // Without the plugin's name the monitor never starts.
+  assert.equal(monitor.when, `on-skill-invoke:${name}:arc`);
+  assert.match(monitor.command, /gh-triage" watch$/);
+  const skill = await readFile(new URL('skills/arc/SKILL.md', root), 'utf8');
+  assert.match(skill, /^---\nname: arc\n/);
+  assert.match(skill, /\ndisable-model-invocation: true\n/);
+});
