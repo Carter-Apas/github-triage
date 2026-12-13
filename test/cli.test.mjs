@@ -54,3 +54,19 @@ test('a bad repository name is refused', async () => {
   assert.equal(code, 1);
   assert.match(out, /give it as OWNER\/NAME/);
 });
+
+test('the inbox reads the config from the checkout it runs in, when that checkout is the repository asked for', async () => {
+  const { localPolicy } = await import('../lib/cli.mjs');
+  const { mkdir, writeFile } = await import('node:fs/promises');
+  const root = await mkdtemp(join(tmpdir(), 'checkout-'));
+  await mkdir(join(root, '.github', 'triage'), { recursive: true });
+  await writeFile(join(root, '.github', 'triage', 'config.json'), '{}');
+  await mkdir(join(root, 'src'));
+  const here = async () => 'o/r';
+  const dir = join(root, '.github', 'triage');
+  assert.deepEqual(await localPolicy(undefined, join(root, 'src'), here), { repo: 'o/r', dir });
+  assert.deepEqual(await localPolicy('O/R', root, here), { repo: 'o/r', dir }, 'case does not matter');
+  assert.deepEqual(await localPolicy('o/other', root, here), { repo: 'o/other', dir: '' }, 'another repository uses its default branch');
+  const none = await mkdtemp(join(tmpdir(), 'none-'));
+  assert.deepEqual(await localPolicy(undefined, none, here), { repo: undefined, dir: '' });
+});

@@ -109,7 +109,7 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 | `gh-triage status` | Shows what is scheduled and the latest runs. |
 | `gh-triage unschedule [--all]` | Stops it. |
 | `gh-triage retry N` | Asks about a refused issue again. |
-| `gh-triage inbox` | Unread team comments on the running arc's issues (labelled `arc:current`). |
+| `gh-triage inbox` | Unread team comments on the running arc's issues (labelled `arc:current`). Like `reply`, it reads the config and rubric from the checkout it runs in. |
 | `gh-triage mark ID read\|done`, `gh-triage reply N TEXT` | Answer the inbox. |
 
 ## Where things live on your machine

@@ -24,6 +24,9 @@ It lists the arc's issues, open and closed, then each unread comment with its id
 `unread N`. Comments by people outside the repository's members and collaborators are counted as ignored and
 never shown. Your own replies are skipped by their hidden marker.
 
+It reads the labels and marker from `.github/triage/` in the checkout you are in, as the files are on disk, so an
+edit to `config.json` applies straight away. Outside a checkout of the repository it reads the default branch.
+
 No labelled issue is an error ("no arc is running, or its issues are not labelled yet"), so an arc whose issues
 were never labelled cannot pass as "nothing unread". The label is `arc:current` unless the repository's config
 names another.
