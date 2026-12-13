@@ -58,5 +58,5 @@ replies from a person's.
 ## Handing over
 
 Do not hand an arc over while the inbox shows `unread` above 0. Then take `arc:current` off every issue the arc
-touched, so the next arc starts empty. An issue left unfinished goes back to the label the team uses for the
-next arc, with a reply saying what was done, and stays out of the pull request's closing keywords.
+touched, so the next arc starts empty. An issue left unfinished goes back to the next-arc label (the config's
+`inbox.next`, `arc:next` by default), with a reply saying what was done, and stays out of the pull request's closing keywords.

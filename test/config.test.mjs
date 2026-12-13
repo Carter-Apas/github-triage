@@ -13,9 +13,11 @@ test('fills in defaults', () => {
   assert.deepEqual(c.groups[0].reserved, []);
 });
 
-test('an inbox with no label uses arc:current', () => {
+test('an inbox with no labels uses arc:current and arc:next', () => {
   const c = validateConfig({ ...rawConfig(), inbox: {} });
-  assert.deepEqual(c.inbox, { label: 'arc:current' });
+  assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next' });
+  const named = validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next' } });
+  assert.deepEqual(named.inbox, { label: 'sprint:now', next: 'sprint:next' });
 });
 
 test('refuses configs that would weaken or confuse the contract', () => {
@@ -45,6 +47,10 @@ test('refuses configs that would weaken or confuse the contract', () => {
     'an inbox label that is a triage label': { ...rawConfig(), inbox: { label: 'Bug' } },
     'an inbox label that is the unsure label': { ...rawConfig(), inbox: { label: 'triage:unsure' } },
     'the old prefix field': { ...rawConfig(), inbox: { labelPrefix: 'arc:' } },
+    'an empty next label': { ...rawConfig(), inbox: { next: '' } },
+    'a next label that is a triage label': { ...rawConfig(), inbox: { next: 'size:s' } },
+    'a next label that is the unsure label': { ...rawConfig(), inbox: { next: 'triage:unsure' } },
+    'a next label that is the running label': { ...rawConfig(), inbox: { label: 'arc:now', next: 'ARC:NOW' } },
     'an array': [],
   };
   for (const [name, raw] of Object.entries(cases)) {
@@ -61,7 +67,8 @@ test('allLabels lists every label the repository needs', () => {
   assert.ok(labels.includes('priority:p0'));
   assert.ok(labels.includes('triage:unsure'));
   assert.ok(labels.includes('arc:current'));
-  assert.equal(labels.length, 3 + 3 + 4 + 3 + 1 + 1);
+  assert.ok(labels.includes('arc:next'));
+  assert.equal(labels.length, 3 + 3 + 4 + 3 + 1 + 2);
 });
 
 test('the shipped JSON Schema names the same fields the code accepts', async () => {

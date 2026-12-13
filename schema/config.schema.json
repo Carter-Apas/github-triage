@@ -33,7 +33,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "label": { "description": "The label on the running arc's issues.", "type": "string", "default": "arc:current" }
+        "label": { "description": "The label on the running arc's issues.", "type": "string", "default": "arc:current" },
+        "next": { "description": "The label on issues planned for the next arc. They move to the running arc's label when it starts, and unfinished issues come back to it.", "type": "string", "default": "arc:next" }
       }
     }
   }

@@ -12,6 +12,7 @@ The repository's triage job labels new issues by its own rubric. Your part is an
 2. **Write a clear title** that says what is wrong or wanted, not where you noticed it.
 3. **Write a body** that says who it helps, what is wrong or missing, and what is left to do. Use a checklist for
    several items. Include anything only you know: logs, the commit, what you ruled out.
+   Group minor work on one theme into one issue a team could pick up. Do not open an issue for each small item.
 4. **Do not set the triage labels.** `.github/triage/config.json` lists them. The next run sets them, and leaves
    one short comment saying why. Other labels, such as an arc's, are fine.
 

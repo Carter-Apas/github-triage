@@ -34,6 +34,19 @@ In Claude Code, in the repository:
 Claude reads the project, drafts the config and rubric with you, tries them on issues you know, and schedules the
 job once the files are merged. The [setup skill](skills/setup/SKILL.md) lists every step.
 
+## What agents are told
+
+In a repository with `.github/triage/config.json`, the plugin starts every Claude Code session with the
+repository's issue rules. Elsewhere it adds nothing.
+
+- File issues without labelling them; the triage job does that.
+- A label table generated from `config.json`: each group, its labels, one or several, and its `description`.
+- The issues-are-the-backlog rule, and closing what a pull request finishes.
+- The arc rules and the arc inbox, when the config turns the inbox on: who starts an arc, moving `arc:next`
+  issues to `arc:current`, and what happens to unfinished issues at the close.
+
+`gh-triage rules` prints exactly what agents get. Nothing goes in your `CLAUDE.md`.
+
 ## What a run does
 
 ```mermaid
@@ -70,6 +83,7 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 | `gh-triage run --dry-run` | Shows what a run would label, and writes nothing. |
 | `gh-triage run --dry-run --fresh --issue N` | Triages issue N as if it had no labels. Add `--config-dir .github/triage` to try an unmerged rubric. |
 | `gh-triage check-config [--create-labels]` | Checks the config, and that its labels exist on GitHub. |
+| `gh-triage rules` | Prints the issue rules agents are given at session start. |
 | `gh-triage schedule [--every 30]` | Schedules the current repository on this machine. One job serves every scheduled repository, so `--every` sets the interval for all of them: 5, 6, 10, 12, 15, 20, 30 or 60 minutes on Linux, any whole number from 5 to 1440 on macOS. |
 | `gh-triage status` | Shows what is scheduled and the latest runs. |
 | `gh-triage unschedule [--all]` | Stops it. |

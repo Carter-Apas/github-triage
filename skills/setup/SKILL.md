@@ -5,14 +5,17 @@ description: Set up github-triage for a GitHub repository, so new issues are lab
 
 # Set up issue triage for a repository
 
-The result is three files under `.github/triage/` in the repository, merged to its default branch, and a schedule
+The result is two files under `.github/triage/` in the repository, merged to its default branch, and a schedule
 on this machine. After that, a new issue is labelled within the interval with nobody acting.
 
 | File | What it holds |
 | --- | --- |
 | `config.json` | The label groups and the labels allowed in each. The triager refuses any other label. |
-| `rubric.md` | How to choose between those labels, for this project. The model reads it as its system prompt. |
-| `agent-rules.md` | Short rules for coding agents working in the repository, imported from `CLAUDE.md`. |
+| `rubric.md` | How to choose between those labels, for this project. The triage model reads it as its system prompt. Coding agents never load it. |
+
+Nothing goes in `CLAUDE.md`. In a repository with a config, this plugin gives every session the agent rules at its
+start: file issues without labelling them, a label table generated from `config.json`, and the arc inbox rules when
+the inbox is on. `gh-triage rules` prints them.
 
 The command-line tool is `gh-triage`. It is on your `PATH` while this plugin is enabled. `gh-triage --help` lists
 everything it does.
@@ -65,8 +68,7 @@ Copy the templates and fill them in:
   names the repository, such as `<!-- myrepo-agent -->`. The schema in its `$schema` line gives editor hints.
 - `${CLAUDE_PLUGIN_ROOT}/templates/rubric.md` to `.github/triage/rubric.md`. Fill every section from what you read
   in step 2. Use real issue numbers in the examples. Write the tie-breakers for the pairs of areas that overlap.
-- `${CLAUDE_PLUGIN_ROOT}/templates/agent-rules.md` to `.github/triage/agent-rules.md`. Delete the arc inbox
-  section if the inbox is off.
+- Give each group a one-line `description`. It becomes the "Meaning" column of the label table agents see.
 
 Do not describe the answer format in the rubric. The triager appends it, generated from `config.json`.
 
@@ -89,12 +91,13 @@ chase them.
 ## 6. Merge the files
 
 The schedule reads `config.json` and `rubric.md` from the default branch only, so nobody's unmerged edit runs
-unattended. Commit the three files on a branch and open a pull request, if the person wants that. **Ask** before
-adding this line to `CLAUDE.md` (or `AGENTS.md`):
+unattended.
 
-```markdown
-@.github/triage/agent-rules.md
-```
+If `CLAUDE.md` (or `AGENTS.md`) already tells agents how to label issues, **ask** whether to remove that: the
+plugin now gives the rules, and two sources drift apart. Run `gh-triage rules` to show the person what agents will
+be told.
+
+Commit the two files on a branch and open a pull request, if the person wants that.
 
 ## 7. Schedule it
 
