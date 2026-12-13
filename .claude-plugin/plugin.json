@@ -1,6 +1,6 @@
 {
   "name": "github-triage",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Labels new GitHub issues by your repository's own rubric, on a schedule, and lets a team steer an agent's work through issue comments.",
   "author": {
     "name": "Carter-Apas",

@@ -9,7 +9,8 @@ running anything.
   set always stands.
 - **It runs on your Claude subscription,** through `claude -p` on your own machine. No API key, no GitHub Action.
 - **Optional arc inbox.** A team can steer an agent's work through plain comments on issues, and see each one
-  marked 👀 when read and 🚀 when done.
+  marked 👀 when read and 🚀 when done. The plugin watches the issues for the whole session and hands the agent
+  each new comment, even while it is idle.
 
 ## Install
 
@@ -111,6 +112,21 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 | `gh-triage retry N` | Asks about a refused issue again. |
 | `gh-triage inbox` | Unread team comments on the running arc's issues (labelled `arc:current`). Like `reply`, it reads the config and rubric from the checkout it runs in. |
 | `gh-triage mark ID read\|done`, `gh-triage reply N TEXT` | Answer the inbox. |
+| `gh-triage watch [--every 120]` | What the plugin's monitor runs: checks the inbox every 120 seconds and prints a line for new comments. Claude Code starts it with each session; you do not run it. |
+
+## How comments reach the agent
+
+In a repository whose config has an `inbox`, Claude Code starts the plugin's monitor with every interactive
+session. It runs `gh-triage watch`, which checks the `arc:current` issues every two minutes. A check that finds
+nothing prints nothing, so it costs the agent no tokens. When a team member comments, the monitor prints one line
+naming the comment, and Claude Code hands it to the agent, waking it if it is idle. The agent then reads, answers
+and marks the comment by the [arc-inbox skill](skills/arc-inbox/SKILL.md).
+
+- Each comment is announced once, and again if it is edited.
+- Every session open in the repository has its own monitor, so two open sessions are both told.
+- Nothing watches while no session is open, or in a headless session (`claude -p`). The next session's first check
+  reports everything unread.
+- The monitor reads `config.json` from the checkout on every check.
 
 ## Where things live on your machine
 

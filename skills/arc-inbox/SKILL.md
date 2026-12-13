@@ -1,12 +1,18 @@
 ---
 name: arc-inbox
-description: Read and answer the team's comments on the running arc's GitHub issues (those labelled arc:current), marking each read with 👀 and done with 🚀. Use at an arc's start, before starting each issue, after each piece of work, at checkpoints, and before handing an arc over, in a repository whose .github/triage/config.json has an "inbox".
+description: Read and answer the team's comments on the running arc's GitHub issues (those labelled arc:current), marking each read with 👀 and done with 🚀. Use when a github-triage monitor event reports new team comments, and before handing an arc over, in a repository whose .github/triage/config.json has an "inbox".
 ---
 
 # The arc inbox
 
-While an arc runs, the team steers it in plain comments on the arc's issues. You read them at pause points, never
-in the middle of an edit.
+While an arc runs, the team steers it in plain comments on the arc's issues. The plugin's monitor checks them
+every two minutes for the whole session and hands you each new comment as a monitor event, even while you are
+idle. You do not check for them yourself. When an event arrives, finish the edit you are in, then handle it as
+below.
+
+The monitor tells you of each comment once, and again if it is edited. It does not run in a headless session
+(`claude -p`): there, read the inbox yourself when the arc starts, before starting each issue and whenever a piece
+of work finishes.
 
 | The team sees | It means |
 | --- | --- |
@@ -15,6 +21,9 @@ in the middle of an edit.
 | A reply starting `Agent:` with a question | The request is unclear, or conflicts with the arc's plan or a recorded decision. |
 
 ## Read the inbox
+
+A monitor event names each new comment's issue and id. To see everything unread, and always before handing an arc
+over:
 
 ```bash
 gh-triage inbox
@@ -54,12 +63,12 @@ replies from a person's.
 
 ## Issues joining and leaving
 
-- An issue labelled `arc:current` mid-arc joins at the next pause point. Read its whole thread
+- An issue labelled `arc:current` mid-arc joins when you next finish a piece of work. Read its whole thread
   (`gh issue view N --comments`), mark its comments read, add it to the arc's plan, and reply `Agent: added to the arc`.
 - An issue whose label is removed leaves the arc. Stop work on it and reply with what was done.
 
 ## Handing over
 
-Do not hand an arc over while the inbox shows `unread` above 0. Then take `arc:current` off every issue the arc
+Run `gh-triage inbox` before handing an arc over, and do not hand over while it shows `unread` above 0. Then take `arc:current` off every issue the arc
 touched, so the next arc starts empty. An issue left unfinished goes back to the next-arc label (the config's
 `inbox.next`, `arc:next` by default), with a reply saying what was done, and stays out of the pull request's closing keywords.

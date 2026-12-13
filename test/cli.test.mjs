@@ -13,7 +13,7 @@ const BIN = new URL('../bin/gh-triage', import.meta.url).pathname;
 async function cli(...args) {
   const home = await mkdtemp(join(tmpdir(), 'cli-'));
   try {
-    const { stdout } = await exec(process.execPath, [BIN, ...args], { env: { HOME: home, PATH: '/usr/bin:/bin' } });
+    const { stdout } = await exec(process.execPath, [BIN, ...args], { cwd: home, env: { HOME: home, PATH: '/usr/bin:/bin' } });
     return { code: 0, out: stdout };
   } catch (e) {
     return { code: e.code, out: `${e.stdout}${e.stderr}` };
@@ -32,6 +32,7 @@ test('the guards that keep fresh labels away from writes, and bad arguments out'
     [['mark', '12'], /mark takes COMMENT_ID and read or done/],
     [['reply', '5'], /reply takes an issue number and the text/],
     [['retry'], /retry takes one issue number/],
+    [['watch', '--every', '5'], /--every takes 30 seconds or more/],
     [['nonsense'], /unknown command "nonsense"/],
   ];
   for (const [args, want] of cases) {
@@ -47,6 +48,12 @@ test('help exits 0 and lists every command', async () => {
   for (const c of ['run', 'retry', 'check-config', 'inbox', 'mark', 'reply', 'schedule', 'unschedule', 'status']) {
     assert.match(out, new RegExp(`\\n  ${c}`), c);
   }
+});
+
+test('the watch ends at once, silently, in a folder with no config', async () => {
+  const { code, out } = await cli('watch');
+  assert.equal(code, 0);
+  assert.equal(out, '');
 });
 
 test('a bad repository name is refused', async () => {

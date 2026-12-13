@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inbox, firstLine, mark, replyBody } from '../lib/inbox.mjs';
+import { inbox, firstLine, mark, replyBody, watchOnce } from '../lib/inbox.mjs';
 import { config } from './helpers.mjs';
 
 const t0 = '2026-12-09T02:00:00Z';
@@ -121,4 +121,48 @@ test('replyBody starts with Agent: and ends with the marker', () => {
   assert.equal(replyBody('Agent: added to the arc', config()), `Agent: added to the arc\n\n${MARKER}`);
   assert.throws(() => replyBody(' ', config()), /empty/);
   assert.throws(() => replyBody(`hi ${MARKER}`, config()), /marker/);
+});
+
+test('the watch announces each new comment once, on one line, and again after an edit', async () => {
+  const gh = new FakeInbox({
+    issues: { 'arc:current': [{ number: 1 }, { number: 2 }] },
+    comments: {
+      1: [member(10, 'jane', 'Use the old shape\nmore'), member(11, 'jane', 'Already read', 1), member(14, 'machine', `Agent: done\n${MARKER}`)],
+      2: [{ ...member(13, 'x', 'outsider'), author_association: 'NONE' }],
+    },
+    reactions: { 11: [{ id: 1, login: 'machine', createdAt: t0 }] },
+  });
+  const memory = { told: new Set(), known: new Set() };
+  const first = await watchOnce(gh, config(), memory);
+  assert.match(first, /^github-triage: 1 new team comment on the running arc's arc:current issues\. #1 comment 10 by jane: "Use the old shape"\. /);
+  assert.match(first, /github-triage:arc-inbox skill\.$/);
+  assert.ok(!first.includes('\n'), 'each line a monitor prints wakes the agent');
+  assert.ok(!first.includes('outsider') && !first.includes('Already read'));
+  assert.equal(await watchOnce(gh, config(), memory), '', 'nothing new prints nothing');
+
+  gh.comments_[2].push(member(20, 'sam', 'And rename it'));
+  gh.comments_[1][0] = member(10, 'jane', 'Use the new shape', 0, t1);
+  const second = await watchOnce(gh, config(), memory);
+  assert.match(second, /2 new team comments/);
+  assert.match(second, /#1 comment 10 by jane: "Use the new shape"; #2 comment 20 by sam: "And rename it"/);
+});
+
+test('the watch is quiet with no inbox, with no arc running, and does not fetch a read comment\'s reactions twice', async () => {
+  const memory = { told: new Set(), known: new Set() };
+  const { inbox: _, ...raw } = (await import('./helpers.mjs')).rawConfig();
+  const { validateConfig } = await import('../lib/config.mjs');
+  assert.equal(await watchOnce(new FakeInbox(), validateConfig(raw), memory), '');
+  assert.equal(await watchOnce(new FakeInbox(), config(), memory), '', 'no issue is labelled');
+
+  const gh = new FakeInbox({
+    issues: { 'arc:current': [{ number: 1 }] },
+    comments: { 1: [member(11, 'jane', 'Already read', 1)] },
+    reactions: { 11: [{ id: 1, login: 'machine', createdAt: t0 }] },
+  });
+  let fetched = 0;
+  const reactions = gh.reactions.bind(gh);
+  gh.reactions = (...a) => (fetched++, reactions(...a));
+  await watchOnce(gh, config(), memory);
+  await watchOnce(gh, config(), memory);
+  assert.equal(fetched, 1);
 });
