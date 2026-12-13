@@ -147,11 +147,21 @@ test('a bootstrap that fails while launchd removes the old job is retried', asyn
   assert.equal(boots, 2);
 });
 
-test('the scheduled repositories are kept sorted and unique', async () => {
+test('the scheduled repositories are kept sorted and unique, each with its checkout', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'repos-'));
   const p = paths({ HOME: dir });
   assert.deepEqual(await loadRepos(p), []);
-  await saveRepos(p, ['b/r', 'a/r', 'b/r']);
-  assert.deepEqual(await loadRepos(p), ['a/r', 'b/r']);
+  await saveRepos(p, [{ repo: 'b/r', dir: '/old' }, { repo: 'a/r', dir: '/a' }, { repo: 'b/r', dir: '/new' }]);
+  assert.deepEqual(await loadRepos(p), [{ repo: 'a/r', dir: '/a' }, { repo: 'b/r', dir: '/new' }], 'scheduling again moves the checkout');
   assert.equal(p.repoState('a/r'), join(dir, '.local', 'state', 'github-triage', 'a__r'));
+});
+
+test('a repository scheduled before checkouts were recorded loads with no checkout', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'repos-'));
+  const p = paths({ HOME: dir });
+  await mkdir(p.config, { recursive: true });
+  await writeFile(p.repos, JSON.stringify(['a/r', { repo: 'b/r', dir: '/b' }]));
+  assert.deepEqual(await loadRepos(p), [{ repo: 'a/r', dir: '' }, { repo: 'b/r', dir: '/b' }]);
+  await writeFile(p.repos, JSON.stringify([{ repo: 'a/r' }]));
+  await assert.rejects(loadRepos(p), /must be a JSON array/);
 });

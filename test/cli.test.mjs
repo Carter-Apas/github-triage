@@ -20,9 +20,9 @@ async function cli(...args) {
   }
 }
 
-test('the guards that keep unmerged rules and fresh labels away from writes', async () => {
+test('the guards that keep fresh labels away from writes, and bad arguments out', async () => {
   const cases = [
-    [['run', '--repo', 'o/r', '--config-dir', '.github/triage'], /--config-dir needs --dry-run/],
+    [['run', '--all', '--config-dir', '.github/triage'], /--all takes no --repo, --issue, --fresh or --config-dir/],
     [['run', '--repo', 'o/r', '--dry-run', '--fresh'], /--fresh needs --dry-run and --issue/],
     [['run', '--repo', 'o/r', '--fresh', '--issue', '3'], /--fresh needs --dry-run and --issue/],
     [['run', '--all', '--repo', 'o/r'], /--all takes no --repo/],

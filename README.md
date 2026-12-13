@@ -37,17 +37,21 @@ Claude reads the project, then asks you one topic at a time for what goes in `.g
 `rubric.md`, proposing an answer from the project's docs and issues for each. It drafts both files from your
 answers, creates the labels, and tries the rubric on issues you know. The [configure skill](skills/configure/SKILL.md)
 lists every question. To write the files by hand instead, [`docs/configuring.md`](docs/configuring.md) explains
-every field of the config and every section of the rubric. Merge both files to the default branch.
+every field of the config and every section of the rubric. Commit them so the team shares them.
 
-**2. Schedule the job**, on one machine, as the user it should run as:
+**2. Schedule the job**, on one machine, as the user it should run as, from the repository's checkout:
 
 ```text
 /github-triage:schedule
 ```
 
-Claude checks the machine, the plugin install and the merged files, creates any missing labels, and schedules the
-job. If the repository has no files yet, you can paste a config and rubric instead, and it checks them and helps
-you merge them first. The [schedule skill](skills/schedule/SKILL.md) lists every step.
+Claude checks the machine, the plugin install and the files in the checkout, creates any missing labels, and
+schedules the job. If the repository has no files yet, you can paste a config and rubric instead, and it writes
+them into the checkout and checks them first. The [schedule skill](skills/schedule/SKILL.md) lists every step.
+
+The job reads `.github/triage/` from that checkout on every run, whatever branch is checked out, so an edit to the
+rubric or labels applies on the next run with no merge. If you move the checkout, run `gh-triage schedule` again
+from its new place.
 
 ## What agents are told
 
@@ -84,7 +88,8 @@ flowchart LR
   skills, from an empty folder, held to a JSON Schema built from your config. The triager then checks every value
   again. A label outside the lists, a reserved label such as `priority:p0`, a mention, a link or markup refuses
   the whole answer, and nothing is written.
-- **Only merged rules run.** The scheduled job reads the config and rubric from the default branch.
+- **The rules in your checkout run.** The scheduled job reads the config and rubric from the checkout it was
+  scheduled from, as they are on disk, committed or not.
 - **A broken issue does not cost a call forever.** An answer refused three runs in a row is left alone until
   `gh-triage retry N`. A GitHub or Claude outage stops the run, uncounted, and the next run tries again.
 
@@ -97,10 +102,10 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 | Command | Does |
 | --- | --- |
 | `gh-triage run --dry-run` | Shows what a run would label, and writes nothing. |
-| `gh-triage run --dry-run --fresh --issue N` | Triages issue N as if it had no labels. Add `--config-dir .github/triage` to try an unmerged rubric. |
+| `gh-triage run --dry-run --fresh --issue N` | Triages issue N as if it had no labels. Add `--config-dir .github/triage` to try the rubric in your checkout. |
 | `gh-triage check-config [--create-labels]` | Checks the config, and that its labels exist on GitHub. |
 | `gh-triage rules` | Prints the issue rules agents are given at session start. |
-| `gh-triage schedule [--every 30]` | Schedules the current repository on this machine. One job serves every scheduled repository, so `--every` sets the interval for all of them: 5, 6, 10, 12, 15, 20, 30 or 60 minutes on Linux, any whole number from 5 to 1440 on macOS. |
+| `gh-triage schedule [--every 30]` | Schedules the repository checked out in the current folder on this machine, reading its config and rubric from that checkout. One job serves every scheduled repository, so `--every` sets the interval for all of them: 5, 6, 10, 12, 15, 20, 30 or 60 minutes on Linux, any whole number from 5 to 1440 on macOS. |
 | `gh-triage status` | Shows what is scheduled and the latest runs. |
 | `gh-triage unschedule [--all]` | Stops it. |
 | `gh-triage retry N` | Asks about a refused issue again. |
@@ -111,7 +116,7 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 
 | What | Where |
 | --- | --- |
-| Scheduled repositories | `~/.config/github-triage/repos.json` |
+| Scheduled repositories and their checkouts | `~/.config/github-triage/repos.json` |
 | Run log | `~/.local/state/github-triage/runs.log` |
 | Refusal counts | `~/.local/state/github-triage/<owner>__<repo>/refusals.json` |
 | The job | macOS: `~/Library/LaunchAgents/com.github-triage.run.plist`. Linux: a crontab line tagged `# github-triage`. |

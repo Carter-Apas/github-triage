@@ -6,8 +6,7 @@ disable-model-invocation: true
 
 # Write a repository's triage config and rubric
 
-The result is two files under `.github/triage/` in the repository, merged to its default branch, and the labels
-they name created on GitHub. Scheduling the job that applies them is a separate step,
+The result is two files under `.github/triage/` in the repository, and the labels they name created on GitHub. Scheduling the job that applies them is a separate step,
 `/github-triage:schedule`, often done by someone else on another machine.
 
 | File | What it holds |
@@ -146,8 +145,8 @@ chase them.
 
 ## 7. Share it with the team
 
-The scheduled job reads `config.json` and `rubric.md` from the default branch only, so nobody's unmerged edit
-runs unattended.
+The scheduled job reads `config.json` and `rubric.md` from the checkout it was scheduled from, but the rest of
+the team's sessions get the rules from their own checkouts, so the files belong in the repository.
 
 - **Ask** whether to enable the plugin for everyone who works in the repository:
   `claude plugin install github-triage@github-triage --scope project`. It records the plugin in the repository's
@@ -160,11 +159,11 @@ Commit the files on a branch and open a pull request, if the person wants that.
 
 ## 8. Next: schedule it
 
-Once the files are merged, the job still has to be scheduled on one machine before any issue is labelled. Tell the
-person to run `/github-triage:schedule` there, as the user the job should run as.
+The job still has to be scheduled on one machine before any issue is labelled. Tell the person to run
+`/github-triage:schedule` there, in a checkout of the repository, as the user the job should run as.
 
 ## Afterwards
 
-- To change the rubric, edit `.github/triage/rubric.md` and merge. The next run uses it.
+- To change the rubric, edit `.github/triage/rubric.md` in the scheduled checkout. The next run uses it.
 - To have an issue triaged again, remove the label it should reconsider.
 - An issue whose answer is refused three runs in a row is left alone. `gh-triage retry N` clears it.

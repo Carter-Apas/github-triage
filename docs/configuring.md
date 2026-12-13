@@ -102,9 +102,10 @@ a tie-breaker or an example. Sizes are guesses; do not chase them.
 `gh-triage` is on Claude's `PATH` in a session. From a terminal, run `bin/gh-triage` in the plugin's install
 folder (see the [README](../README.md#commands)).
 
-## 5. Merge and schedule
+## 5. Schedule
 
-Merge both files to the default branch; the scheduled job reads them only from there. Then, on one machine and as
-the user the job should run as, run `/github-triage:schedule` in Claude Code. The
+On one machine and as the user the job should run as, run `/github-triage:schedule` in Claude Code, in a checkout
+of the repository. The scheduled job reads both files from that checkout on every run, so later edits apply on the
+next run without a merge. Commit them too, so the rest of the team's sessions get the same rules. The
 [schedule skill](../skills/schedule/SKILL.md) lists what it checks, including why that user needs the plugin
 installed at user scope.
