@@ -15,9 +15,9 @@ test('fills in defaults', () => {
 
 test('an inbox with no labels uses arc:current and arc:next', () => {
   const c = validateConfig({ ...rawConfig(), inbox: {} });
-  assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next' });
-  const named = validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next' } });
-  assert.deepEqual(named.inbox, { label: 'sprint:now', next: 'sprint:next' });
+  assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next', pickUp: [] });
+  const named = validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next', pickUp: ['bug', 'tech-debt'] } });
+  assert.deepEqual(named.inbox, { label: 'sprint:now', next: 'sprint:next', pickUp: ['bug', 'tech-debt'] });
 });
 
 test('refuses configs that would weaken or confuse the contract', () => {
@@ -51,6 +51,8 @@ test('refuses configs that would weaken or confuse the contract', () => {
     'a next label that is a triage label': { ...rawConfig(), inbox: { next: 'size:s' } },
     'a next label that is the unsure label': { ...rawConfig(), inbox: { next: 'triage:unsure' } },
     'a next label that is the running label': { ...rawConfig(), inbox: { label: 'arc:now', next: 'ARC:NOW' } },
+    'a pickUp label in no group': { ...rawConfig(), inbox: { pickUp: ['bug', 'chore'] } },
+    'a pickUp that is not a list': { ...rawConfig(), inbox: { pickUp: 'bug' } },
     'an array': [],
   };
   for (const [name, raw] of Object.entries(cases)) {

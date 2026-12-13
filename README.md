@@ -43,7 +43,8 @@ repository's issue rules. Elsewhere it adds nothing.
 - A label table generated from `config.json`: each group, its labels, one or several, and its `description`.
 - The issues-are-the-backlog rule, and closing what a pull request finishes.
 - The arc rules and the arc inbox, when the config turns the inbox on: who starts an arc, moving `arc:next`
-  issues to `arc:current`, and what happens to unfinished issues at the close.
+  issues to `arc:current`, what to take when nothing is next (`inbox.pickUp`), branching and stacked pull
+  requests, and what happens to unfinished issues at the close.
 
 `gh-triage rules` prints exactly what agents get. Nothing goes in your `CLAUDE.md`.
 

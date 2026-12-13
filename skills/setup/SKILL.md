@@ -58,7 +58,8 @@ A group can be dropped. A team may want only kind and area. Ask also:
 - Is there a label for "a person should check this"? (default `triage:unsure`)
 - Which labels mean "never triage this issue"? (for example questions that agents open to people)
 - Do they want the **arc inbox**, so a team steers an agent's work through comments on the issues labelled
-  `arc:current`? If not, leave `inbox` out.
+  `arc:current`? If not, leave `inbox` out. If so, ask which labels an arc that finishes early should take when
+  nothing is labelled `arc:next`, in order (such as `["bug", "tech-debt"]`), and set them as `inbox.pickUp`.
 
 ## 4. Draft the files
 

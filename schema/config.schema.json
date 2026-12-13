@@ -34,7 +34,8 @@
       "additionalProperties": false,
       "properties": {
         "label": { "description": "The label on the running arc's issues.", "type": "string", "default": "arc:current" },
-        "next": { "description": "The label on issues planned for the next arc. They move to the running arc's label when it starts, and unfinished issues come back to it.", "type": "string", "default": "arc:next" }
+        "next": { "description": "The label on issues planned for the next arc. They move to the running arc's label when it starts, and unfinished issues come back to it.", "type": "string", "default": "arc:next" },
+        "pickUp": { "description": "When an arc finishes early and nothing carries the next-arc label, it takes open issues with these labels, in this order. Each must be a label in a group.", "type": "array", "uniqueItems": true, "items": { "type": "string" }, "default": [] }
       }
     }
   }
