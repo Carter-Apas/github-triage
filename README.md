@@ -25,14 +25,29 @@ Claude is billed to your subscription, unless `ANTHROPIC_API_KEY` is set where t
 
 ## Set up a repository
 
-In Claude Code, in the repository:
+Two separate steps, each a command you run in Claude Code. Claude never starts either by itself.
+
+**1. Write the config and rubric**, once per repository, in the repository:
 
 ```text
-/github-triage:setup
+/github-triage:configure
 ```
 
-Claude reads the project, drafts the config and rubric with you, tries them on issues you know, and schedules the
-job once the files are merged. The [setup skill](skills/setup/SKILL.md) lists every step.
+Claude reads the project, then asks you one topic at a time for what goes in `.github/triage/config.json` and
+`rubric.md`, proposing an answer from the project's docs and issues for each. It drafts both files from your
+answers, creates the labels, and tries the rubric on issues you know. The [configure skill](skills/configure/SKILL.md)
+lists every question. To write the files by hand instead, [`docs/configuring.md`](docs/configuring.md) explains
+every field of the config and every section of the rubric. Merge both files to the default branch.
+
+**2. Schedule the job**, on one machine, as the user it should run as:
+
+```text
+/github-triage:schedule
+```
+
+Claude checks the machine, the plugin install and the merged files, creates any missing labels, and schedules the
+job. If the repository has no files yet, you can paste a config and rubric instead, and it checks them and helps
+you merge them first. The [schedule skill](skills/schedule/SKILL.md) lists every step.
 
 ## What agents are told
 

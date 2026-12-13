@@ -1,11 +1,10 @@
 {
+  "$schema": "https://raw.githubusercontent.com/Carter-Apas/github-triage/main/schema/config.schema.json",
   "groups": [
-    { "name": "kind", "labels": ["bug", "feature", "tech-debt"] },
-    { "name": "area", "multiple": true, "labels": ["area:example-one", "area:example-two"] },
-    { "name": "priority", "labels": ["priority:p1", "priority:p2", "priority:p3"], "reserved": ["priority:p0"] },
-    { "name": "size", "labels": ["size:s", "size:m", "size:l"] }
+    { "name": "kind", "description": "Exactly one, by who notices.", "labels": ["bug", "feature", "tech-debt"] },
+    { "name": "area", "multiple": true, "description": "Every area the issue clearly serves.", "labels": ["area:example-one", "area:example-two"] },
+    { "name": "priority", "description": "A first guess. Only people set p0.", "labels": ["priority:p1", "priority:p2", "priority:p3"], "reserved": ["priority:p0"] },
+    { "name": "size", "description": "Working time for the open items.", "labels": ["size:s", "size:m", "size:l"] }
   ],
-  "unsureLabel": "triage:unsure",
-  "skipLabels": [],
-  "agentMarker": "<!-- my-repo-agent -->"
+  "unsureLabel": "triage:unsure"
 }

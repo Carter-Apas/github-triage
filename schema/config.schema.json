@@ -3,7 +3,7 @@
   "title": "github-triage config (.github/triage/config.json)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["groups", "agentMarker"],
+  "required": ["groups"],
   "properties": {
     "$schema": { "type": "string" },
     "groups": {
@@ -25,7 +25,7 @@
     },
     "unsureLabel": { "description": "Added when the model is unsure, so a person checks. Empty for none.", "type": "string", "default": "" },
     "skipLabels": { "description": "Issues with any of these labels are never triaged.", "type": "array", "items": { "type": "string" }, "default": [] },
-    "agentMarker": { "description": "Hidden HTML comment that ends every comment the agents post.", "type": "string", "pattern": "^<!-- [A-Za-z0-9][A-Za-z0-9 _.:-]* -->$" },
+    "agentMarker": { "description": "Hidden HTML comment that ends every comment the agents post, so the inbox can tell them from people's. Set it only to keep recognising comments posted with an older marker.", "type": "string", "default": "<!-- github-triage-agent -->", "pattern": "^<!-- [A-Za-z0-9][A-Za-z0-9 _.:-]* -->$" },
     "model": { "description": "The model the rubric runs on.", "type": "string", "default": "claude-sonnet-5-5" },
     "maxPerRun": { "description": "Most issues asked about in one run.", "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
     "inbox": {

@@ -13,6 +13,13 @@ test('fills in defaults', () => {
   assert.deepEqual(c.groups[0].reserved, []);
 });
 
+test('a config without a marker uses the default one', () => {
+  const { agentMarker, ...noMarker } = rawConfig();
+  assert.equal(validateConfig(noMarker).agentMarker, '<!-- github-triage-agent -->');
+  assert.equal(validateConfig({ groups: [{ name: 'kind', labels: ['bug'] }] }).agentMarker, '<!-- github-triage-agent -->', 'groups alone is a whole config');
+  assert.equal(validateConfig(rawConfig()).agentMarker, '<!-- test-agent -->', 'a marker that is set stands');
+});
+
 test('an inbox with no labels uses arc:current and arc:next', () => {
   const c = validateConfig({ ...rawConfig(), inbox: {} });
   assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next', pickUp: [] });
@@ -39,7 +46,6 @@ test('refuses configs that would weaken or confuse the contract', () => {
     'a label with spaces around it': g({ labels: [' bug'] }),
     'multiple as a string': g({ multiple: 'yes' }),
     'the unsure label inside a group': { ...rawConfig(), unsureLabel: 'bug' },
-    'no marker': (({ agentMarker, ...rest }) => rest)(rawConfig()),
     'a marker that GitHub would show': { ...rawConfig(), agentMarker: 'agent' },
     'a marker that closes early': { ...rawConfig(), agentMarker: '<!-- a --> b -->' },
     'maxPerRun of 0': { ...rawConfig(), maxPerRun: 0 },
