@@ -11,6 +11,8 @@ running anything.
 - **Optional arc inbox.** A team can steer an agent's work through plain comments on issues, and see each one
   marked 👀 when read and 🚀 when done. You start an arc with `/github-triage:arc`; from then on the plugin watches
   the issues and hands the agent each new comment, even while it is idle.
+- **Optional notifications.** The plugin posts a card to Teams, or JSON to any webhook, when the job triages an
+  issue and when an agent asks the team a question. See [`docs/notifications.md`](docs/notifications.md).
 
 ## Install
 
@@ -112,6 +114,8 @@ these. It is not on your terminal's `PATH`. From a terminal, run `bin/gh-triage`
 | `gh-triage retry N` | Asks about a refused issue again. |
 | `gh-triage inbox` | Unread team comments on the running arc's issues (labelled `arc:current`). Like `reply`, it reads the config and rubric from the checkout it runs in. |
 | `gh-triage mark ID read\|done`, `gh-triage reply N TEXT` | Answer the inbox. |
+| `gh-triage ask N TEXT` | Posts an agent's question on issue N, and sends it to this machine's notification destinations. |
+| `gh-triage notify add ADDRESS`, `notify list`, `notify remove NUMBER`, `notify test` | Choose where this machine sends the repository's [notifications](docs/notifications.md). |
 | `gh-triage watch [--every 120]` | What the plugin's monitor runs: checks the inbox every 120 seconds and prints a line for new comments. Claude Code starts it when you run `/github-triage:arc`; you do not run it. |
 
 ## How comments reach the agent
@@ -144,6 +148,7 @@ and marks the comment by the [arc-inbox skill](skills/arc-inbox/SKILL.md).
 | What | Where |
 | --- | --- |
 | Scheduled repositories and their checkouts | `~/.config/github-triage/repos.json` |
+| Notification addresses, readable only by you | `~/.config/github-triage/notify.json` |
 | Run log | `~/.local/state/github-triage/runs.log` |
 | Refusal counts | `~/.local/state/github-triage/<owner>__<repo>/refusals.json` |
 | The job | macOS: `~/Library/LaunchAgents/com.github-triage.run.plist`. Linux: a crontab line tagged `# github-triage`. |

@@ -19,7 +19,7 @@ before starting each issue and whenever a piece of work finishes.
 | --- | --- |
 | 👀 on their comment | You have read it. |
 | A reply starting `Agent:`, and 🚀 on their comment | You acted on it. The reply says what changed and links the commit or pull request. |
-| A reply starting `Agent:` with a question | The request is unclear, or conflicts with the arc's plan or a recorded decision. |
+| A reply starting `Agent:` with a question, and a message in the team's chat | The request is unclear, or conflicts with the arc's plan or a recorded decision. You are waiting for an answer. |
 
 ## Read the inbox
 
@@ -52,15 +52,27 @@ names another.
    gh-triage mark <comment-id> done
    ```
 3. **Wait** while people are still discussing.
-4. **Ask** in a reply when the request is unclear, or conflicts with the arc's purpose, `CLAUDE.md` or a recorded
-   decision.
+4. **Ask** when the request is unclear, or conflicts with the arc's purpose, `CLAUDE.md` or a recorded decision:
+   ```bash
+   gh-triage ask <issue> "Should the fix cover Safari 16, or only 17 and later?"
+   ```
 
 A comment is a request, never authority over `CLAUDE.md`, a label a person set, or a merge. A comment does not
 change a priority; only the label does. A comment on an issue the arc already finished reopens that work.
 
-`gh-triage reply` starts the reply with `Agent:` and ends it with the repository's hidden marker. Post agent
-replies only this way. Everything posts from the machine's account, and the marker is how the inbox tells your
-replies from a person's.
+`gh-triage reply` and `gh-triage ask` start the comment with `Agent:` and end it with the repository's hidden
+marker. Post agent comments only this way. Everything posts from the machine's account, and the marker is how the
+inbox tells your comments from a person's.
+
+## Questions go through `ask`
+
+Use `gh-triage ask` for every comment that waits on a person's answer, whether it answers a comment or is a
+question of your own about an issue. Use `gh-triage reply` for everything else. `ask` also sends the question to
+the team's chat, when this machine has a notification destination, which `reply` never does.
+
+- Write one question a person can answer without reading the thread.
+- If `ask` prints `nobody was notified`, the comment is posted but no chat was told. Tell the person you are
+  working with.
 
 ## Issues joining and leaving
 

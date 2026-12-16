@@ -31,6 +31,14 @@ test('the guards that keep fresh labels away from writes, and bad arguments out'
     [['inbox', '--arc', 'x'], /Unknown option '--arc'/],
     [['mark', '12'], /mark takes COMMENT_ID and read or done/],
     [['reply', '5'], /reply takes an issue number and the text/],
+    [['ask', '5'], /ask takes an issue number and the question/],
+    [['notify'], /notify takes add, list, remove or test/],
+    [['notify', 'add', '--repo', 'o/r'], /notify add takes one address/],
+    [['notify', 'add', 'http://example.com/x', '--repo', 'o/r'], /must start with https/],
+    [['notify', 'add', 'https://example.com/x', '--repo', 'o/r', '--type', 'pigeon'], /unknown destination type "pigeon"/],
+    [['notify', 'add', 'https://example.com/x', '--repo', 'o/r', '--event', 'issue.opened'], /unknown event "issue.opened"/],
+    [['notify', 'list', '--all'], /notify list takes no --all/],
+    [['notify', 'remove', '--repo', 'o/r'], /notify remove takes a number/],
     [['retry'], /retry takes one issue number/],
     [['watch', '--every', '5'], /--every takes 30 seconds or more/],
     [['nonsense'], /unknown command "nonsense"/],
@@ -45,7 +53,7 @@ test('the guards that keep fresh labels away from writes, and bad arguments out'
 test('help exits 0 and lists every command', async () => {
   const { code, out } = await cli('--help');
   assert.equal(code, 0);
-  for (const c of ['run', 'retry', 'check-config', 'inbox', 'mark', 'reply', 'schedule', 'unschedule', 'status']) {
+  for (const c of ['run', 'retry', 'check-config', 'inbox', 'mark', 'reply', 'ask', 'notify add', 'notify list', 'notify remove', 'notify test', 'schedule', 'unschedule', 'status']) {
     assert.match(out, new RegExp(`\\n  ${c}`), c);
   }
 });
@@ -89,4 +97,43 @@ test('the monitor starts from the arc skill, named with the plugin, which only a
   const skill = await readFile(new URL('skills/arc/SKILL.md', root), 'utf8');
   assert.match(skill, /^---\nname: arc\n/);
   assert.match(skill, /\ndisable-model-invocation: true\n/);
+});
+
+test('a destination is added, listed without its address, tested and removed', async () => {
+  const { createServer } = await import('node:http');
+  const got = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      got.push({ method: req.method, type: req.headers['content-type'], body: JSON.parse(body) });
+      res.writeHead(202).end();
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const address = `http://127.0.0.1:${server.address().port}/hook?sig=s3cret`;
+  const home = await mkdtemp(join(tmpdir(), 'cli-'));
+  const run = async (...args) => {
+    try {
+      const { stdout } = await exec(process.execPath, [BIN, 'notify', ...args, '--repo', 'o/r'], { cwd: home, env: { HOME: home, PATH: '/usr/bin:/bin' } });
+      return { code: 0, out: stdout };
+    } catch (e) {
+      return { code: e.code, out: `${e.stdout}${e.stderr}` };
+    }
+  };
+  try {
+    assert.deepEqual(await run('test'), { code: 1, out: 'o/r has no notification destination on this machine; add one with: gh-triage notify add ADDRESS\n' });
+    const added = await run('add', address, '--event', 'question.asked');
+    assert.equal(added.code, 0, added.out);
+    assert.ok(!added.out.includes('s3cret'), 'the address is not echoed');
+    const port = server.address().port;
+    assert.deepEqual(await run('list'), { code: 0, out: `1. webhook 127.0.0.1:${port} (question.asked)\n` });
+    assert.deepEqual(await run('test'), { code: 0, out: 'test sent to 1 of 1\n' });
+    assert.deepEqual(got, [{ method: 'POST', type: 'application/json', body: { event: 'test', repository: 'o/r', text: 'github-triage can reach this destination for o/r.' } }]);
+    assert.match((await run('remove', '2')).out, /o\/r has 1 destination; see gh-triage notify list/);
+    assert.deepEqual(await run('remove', '1'), { code: 0, out: 'o/r has 0 destinations left\n' });
+    assert.match((await run('list')).out, /no notification destination/);
+  } finally {
+    server.close();
+  }
 });
