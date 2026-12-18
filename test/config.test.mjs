@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { validateConfig, parseConfig, allLabels, TOP_KEYS, GROUP_KEYS, INBOX_KEYS } from '../lib/config.mjs';
+import { validateConfig, parseConfig, allLabels, TOP_KEYS, GROUP_KEYS, INBOX_KEYS, INBOX_IGNORED_KEYS } from '../lib/config.mjs';
 import { rawConfig } from './helpers.mjs';
 
 test('fills in defaults', () => {
@@ -22,9 +22,13 @@ test('a config without a marker uses the default one', () => {
 
 test('an inbox with no labels uses arc:current and arc:next', () => {
   const c = validateConfig({ ...rawConfig(), inbox: {} });
-  assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next', pickUp: [] });
-  const named = validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next', pickUp: ['bug', 'tech-debt'] } });
-  assert.deepEqual(named.inbox, { label: 'sprint:now', next: 'sprint:next', pickUp: ['bug', 'tech-debt'] });
+  assert.deepEqual(c.inbox, { label: 'arc:current', next: 'arc:next' });
+  const named = validateConfig({ ...rawConfig(), inbox: { label: 'sprint:now', next: 'sprint:next' } });
+  assert.deepEqual(named.inbox, { label: 'sprint:now', next: 'sprint:next' });
+  for (const pickUp of [['bug', 'tech-debt'], ['chore'], 'bug', []]) {
+    const old = validateConfig({ ...rawConfig(), inbox: { next: 'sprint:next', pickUp } });
+    assert.deepEqual(old.inbox, { label: 'arc:current', next: 'sprint:next' }, 'an old pickUp is ignored');
+  }
 });
 
 test('refuses configs that would weaken or confuse the contract', () => {
@@ -57,8 +61,6 @@ test('refuses configs that would weaken or confuse the contract', () => {
     'a next label that is a triage label': { ...rawConfig(), inbox: { next: 'size:s' } },
     'a next label that is the unsure label': { ...rawConfig(), inbox: { next: 'triage:unsure' } },
     'a next label that is the running label': { ...rawConfig(), inbox: { label: 'arc:now', next: 'ARC:NOW' } },
-    'a pickUp label in no group': { ...rawConfig(), inbox: { pickUp: ['bug', 'chore'] } },
-    'a pickUp that is not a list': { ...rawConfig(), inbox: { pickUp: 'bug' } },
     'an array': [],
   };
   for (const [name, raw] of Object.entries(cases)) {
@@ -83,7 +85,7 @@ test('the shipped JSON Schema names the same fields the code accepts', async () 
   const schema = JSON.parse(await readFile(new URL('../schema/config.schema.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(schema.properties).sort(), [...TOP_KEYS].sort());
   assert.deepEqual(Object.keys(schema.properties.groups.items.properties).sort(), [...GROUP_KEYS].sort());
-  assert.deepEqual(Object.keys(schema.properties.inbox.properties).sort(), [...INBOX_KEYS].sort());
+  assert.deepEqual(Object.keys(schema.properties.inbox.properties).sort(), [...INBOX_KEYS, ...INBOX_IGNORED_KEYS].sort());
 });
 
 test('the template config is valid', async () => {

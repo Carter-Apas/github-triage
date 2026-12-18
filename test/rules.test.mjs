@@ -44,16 +44,11 @@ test('the arc inbox rules appear only when the config has an inbox', () => {
   assert.match(withInbox, /goes back\n {2}to `sprint:next`/);
   assert.ok(!withInbox.includes('arc:'), 'no default label leaks into a config that names its own');
   assert.match(withInbox, /stacked pull request closes its issues only once it merges into the default branch/);
-  assert.ok(!withInbox.includes('finishes early'), 'no pick-up order unless the config gives one');
+  assert.match(withInbox, /When the arc's issues are done,\*\* close the arc and hand over\. Take no other issue, not even one that\n {2}carries `sprint:next`: a person starts the next arc\./);
+  assert.ok(!withInbox.includes('finishes early'), 'an arc never picks up further issues by itself');
 });
 
-test('the pick-up order follows the config, naming priority and size only when they are groups', () => {
-  const full = renderRules(validateConfig({ ...rawConfig(), inbox: { pickUp: ['bug', 'tech-debt'] } }));
-  assert.match(full, /nothing carries `arc:next`, take open `bug` issues, then `tech-debt`\n {2}issues, highest priority first, as many as fit one arc by `size`\./);
-  const raw = rawConfig();
-  raw.groups = raw.groups.filter((g) => g.name === 'kind');
-  const bare = renderRules(validateConfig({ ...raw, inbox: { pickUp: ['feature'] } }));
-  assert.match(bare, /take open `feature`\n {2}issues, as many as fit one arc\./);
+test('a config with no inbox gets no arc rules', () => {
   const { inbox, ...noInbox } = rawConfig();
   const without = renderRules(validateConfig({ ...noInbox, unsureLabel: '' }));
   assert.ok(!without.includes('arc inbox'));

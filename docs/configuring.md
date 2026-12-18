@@ -33,7 +33,7 @@ Collect, in one place:
     { "name": "size", "description": "Agent working time for the open items.", "labels": ["size:s", "size:m", "size:l"] }
   ],
   "unsureLabel": "triage:unsure",
-  "inbox": { "label": "arc:current", "next": "arc:next", "pickUp": ["bug", "tech-debt"] }
+  "inbox": { "label": "arc:current", "next": "arc:next" }
 }
 ```
 
@@ -58,7 +58,6 @@ as you type.
 | `inbox` | no | off | Turns on the arc inbox and the arc rules. Leave it out to keep them off. |
 | `inbox.label` | no | `arc:current` | The label on the running arc's issues. |
 | `inbox.next` | no | `arc:next` | The label on issues planned for the next arc. They move to `inbox.label` when an arc starts, and unfinished issues come back to it. |
-| `inbox.pickUp` | no | none | When an arc finishes early and nothing is planned, it takes open issues with these labels, in this order. Each must be a label in a group. |
 
 ### Choosing the areas
 

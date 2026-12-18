@@ -88,8 +88,6 @@ answers come.
    are told how issues move between arcs. Without it, leave `inbox` out. If yes, ask:
    - The label on the running arc's issues. Fills `inbox.label`; default `arc:current`.
    - The label on issues planned for the next arc. Fills `inbox.next`; default `arc:next`.
-   - When an arc finishes early and nothing is planned, which labels it should take, in order. Fills
-     `inbox.pickUp`, such as `["bug", "tech-debt"]`. Each must be a label in a group. Default none.
 
 Leave everything else out, so it takes its default, unless the person raises it: `model` (`claude-sonnet-5-5`),
 `maxPerRun` (20 issues a run) and `agentMarker`. Set `agentMarker` only when the repository's agents already end

@@ -32,8 +32,7 @@ gh issue list --label arc:next --state open
 ```
 
 - Show the person the list, and **ask** whether this is the arc. They may add or drop issues.
-- If nothing carries `arc:next`, **ask** what the arc is for. When the rules give a pick-up order, offer the issues
-  it names.
+- If nothing carries `arc:next`, **ask** what the arc is for and which issues it takes.
 
 ## 3. Move them into the arc
 
